@@ -1,148 +1,217 @@
+/* ==========================================================================
+   PREMIUM LUXURY SAAS PORTFOLIO - INTERACTIVE ENGINE
+   ========================================================================== */
 
-/* ── GSAP SETUP ── */
-gsap.registerPlugin(ScrollTrigger);
+document.addEventListener('DOMContentLoaded', () => {
+  initAuroraCanvas();
+  initCursorGlow();
+  initScrollProgress();
+  initNavbarBehavior();
+  initMarqueeLoop();
+  initScrollReveals();
+  initCounters();
+  initSkillBars();
+  initMobileMenu();
+});
 
-/* ── SCROLL PROGRESS ── */
-const progressBar = document.getElementById('progress');
-window.addEventListener('scroll', () => {
-  const scrolled = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
-  progressBar.style.width = scrolled + '%';
-}, { passive: true });
+/* ── 1. AURORA MESH CANVAS BACKGROUND ── */
+function initAuroraCanvas() {
+  const canvas = document.getElementById('aurora-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let width, height;
 
-/* ── NAVBAR ── */
-const navbar = document.getElementById('navbar');
-window.addEventListener('scroll', () => {
-  navbar.classList.toggle('scrolled', window.scrollY > 60);
-}, { passive: true });
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
 
-/* ── ACTIVE NAV LINK ── */
-const sections = document.querySelectorAll('section[id]');
-const navLinks = document.querySelectorAll('.nav-links a');
-const sObs = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if (e.isIntersecting)
-      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+  const blobs = [
+    { x: width * 0.2, y: height * 0.3, r: 350, color: 'rgba(124, 58, 237, 0.25)', vx: 0.4, vy: 0.3 },
+    { x: width * 0.8, y: height * 0.6, r: 400, color: 'rgba(34, 211, 238, 0.18)', vx: -0.3, vy: 0.5 },
+    { x: width * 0.5, y: height * 0.8, r: 300, color: 'rgba(139, 92, 246, 0.15)', vx: 0.5, vy: -0.4 }
+  ];
+
+  function animate() {
+    ctx.clearRect(0, 0, width, height);
+
+    blobs.forEach(b => {
+      b.x += b.vx;
+      b.y += b.vy;
+
+      if (b.x < -100 || b.x > width + 100) b.vx *= -1;
+      if (b.y < -100 || b.y > height + 100) b.vy *= -1;
+
+      const grad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+      grad.addColorStop(0, b.color);
+      grad.addColorStop(1, 'transparent');
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+/* ── 2. CURSOR FOLLOW GLOW ── */
+function initCursorGlow() {
+  const glow = document.querySelector('.cursor-glow');
+  if (!glow) return;
+
+  window.addEventListener('mousemove', (e) => {
+    glow.style.opacity = '1';
+    glow.style.left = `${e.clientX}px`;
+    glow.style.top = `${e.clientY}px`;
   });
-}, { rootMargin: '-40% 0px -55% 0px' });
-sections.forEach(s => sObs.observe(s));
 
-/* ── MOBILE MENU ── */
-const burger     = document.getElementById('burger');
-const mobileMenu = document.getElementById('mobile-menu');
-const bars       = burger ? burger.querySelectorAll('span') : [];
-burger && burger.addEventListener('click', () => {
-  const open = mobileMenu.classList.toggle('open');
-  if (bars[0]) bars[0].style.transform = open ? 'translateY(7px) rotate(45deg)' : '';
-  if (bars[1]) bars[1].style.opacity   = open ? '0' : '1';
-  if (bars[2]) bars[2].style.transform = open ? 'translateY(-7px) rotate(-45deg)' : '';
-  document.body.style.overflow = open ? 'hidden' : '';
-  mobileMenu.setAttribute('aria-hidden', String(!open));
-});
-mobileMenu && mobileMenu.querySelectorAll('a').forEach(l => {
-  l.addEventListener('click', () => {
-    mobileMenu.classList.remove('open');
-    if (bars[0]) bars[0].style.transform = '';
-    if (bars[1]) bars[1].style.opacity   = '1';
-    if (bars[2]) bars[2].style.transform = '';
-    document.body.style.overflow = '';
-    mobileMenu.setAttribute('aria-hidden', 'true');
-  });
-});
-
-/* ── HERO ENTRANCE (GSAP timeline) ── */
-const heroTl = gsap.timeline({ delay: 0.25 });
-heroTl
-  .to('.hero-badge',    { opacity:1, y:0, duration:0.7, ease:'power3.out' })
-  .to('.hero-name',     { opacity:1, y:0, duration:0.9, ease:'power3.out' }, '-=0.35')
-  .to('.hero-role-row', { opacity:1, y:0, duration:0.6, ease:'power3.out' }, '-=0.45')
-  .to('.hero-desc',     { opacity:1, y:0, duration:0.6, ease:'power3.out' }, '-=0.35')
-  .to('.hero-ctas',     { opacity:1, y:0, duration:0.6, ease:'power3.out' }, '-=0.3')
-  .to('.hero-stats',    { opacity:1, y:0, duration:0.6, ease:'power3.out' }, '-=0.25');
-
-/* ── SCROLL REVEALS ── */
-gsap.utils.toArray('.reveal').forEach(el => {
-  const delay = parseFloat(el.style.transitionDelay || '0') * 1000;
-  gsap.fromTo(el,
-    { opacity: 0, y: 28 },
-    {
-      opacity: 1, y: 0, duration: 0.75, ease: 'power3.out',
-      delay: delay / 1000,
-      scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none none' }
-    }
-  );
-});
-
-/* ── SKILL BARS ── */
-document.querySelectorAll('.sb-fill').forEach(bar => {
-  ScrollTrigger.create({
-    trigger: bar, start: 'top 90%',
-    onEnter: () => { bar.style.width = bar.dataset.w + '%'; }
-  });
-});
-
-/* ── COUNTER ANIMATION ── */
-document.querySelectorAll('.hero-stat-num[data-count]').forEach(el => {
-  ScrollTrigger.create({
-    trigger: el, start: 'top 90%',
-    onEnter: () => {
-      const target   = parseFloat(el.dataset.count);
-      const decimals = parseInt(el.dataset.dec || '0');
-      const suffix   = el.dataset.suffix || '';
-      const dur      = 1800;
-      const t0       = performance.now();
-      const tick = now => {
-        const t   = Math.min((now - t0) / dur, 1);
-        const ease = 1 - Math.pow(1 - t, 3);
-        el.textContent = (target * ease).toFixed(decimals) + suffix;
-        if (t < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    }
-  });
-});
-
-/* ── TIMELINE LINE DRAW ── */
-const tlLine = document.getElementById('tlLine');
-if (tlLine) {
-  const container = tlLine.parentElement;
-  ScrollTrigger.create({
-    trigger: container,
-    start: 'top 80%',
-    end: 'bottom 30%',
-    onEnter: () => {
-      const h = container.scrollHeight - 24;
-      tlLine.style.height = h + 'px';
-    }
+  document.addEventListener('mouseleave', () => {
+    glow.style.opacity = '0';
   });
 }
 
-/* ── MARQUEE CLONE (seamless loop) ── */
-['marq1','marq2'].forEach(id => {
-  const track = document.getElementById(id);
-  if (!track) return;
-  const clone = track.cloneNode(true);
-  clone.setAttribute('aria-hidden', 'true');
-  track.parentElement.appendChild(clone);
-});
+/* ── 3. SCROLL PROGRESS BAR ── */
+function initScrollProgress() {
+  const progressBar = document.getElementById('scroll-progress');
+  if (!progressBar) return;
 
-/* ── PROJECT CARD GLOW (mouse follow) ── */
-document.querySelectorAll('.proj-card').forEach(card => {
-  card.addEventListener('mousemove', e => {
-    const r = card.getBoundingClientRect();
-    card.style.setProperty('--mx', ((e.clientX - r.left) / r.width  * 100) + '%');
-    card.style.setProperty('--my', ((e.clientY - r.top ) / r.height * 100) + '%');
+  window.addEventListener('scroll', () => {
+    const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = (window.scrollY / totalHeight) * 100;
+    progressBar.style.width = `${progress}%`;
   });
-});
+}
 
-/* ── MAGNETIC BUTTONS ── */
-document.querySelectorAll('.magnetic').forEach(el => {
-  el.addEventListener('mousemove', e => {
-    const r = el.getBoundingClientRect();
-    const x = (e.clientX - r.left - r.width  / 2) * 0.28;
-    const y = (e.clientY - r.top  - r.height / 2) * 0.28;
-    gsap.to(el, { x, y, duration: 0.35, ease: 'power2.out' });
+/* ── 4. NAVBAR BEHAVIOR & ACTIVE LINK ── */
+function initNavbarBehavior() {
+  const navWrapper = document.querySelector('.navbar-wrapper');
+  const navLinks = document.querySelectorAll('.nav-link');
+  const sections = document.querySelectorAll('section[id]');
+
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 50) {
+      navWrapper?.classList.add('scrolled');
+    } else {
+      navWrapper?.classList.remove('scrolled');
+    }
+
+    let current = '';
+    sections.forEach(sec => {
+      const secTop = sec.offsetTop - 150;
+      if (window.scrollY >= secTop) {
+        current = sec.getAttribute('id');
+      }
+    });
+
+    navLinks.forEach(link => {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === `#${current}`) {
+        link.classList.add('active');
+      }
+    });
   });
-  el.addEventListener('mouseleave', () => {
-    gsap.to(el, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1.1,0.5)' });
+}
+
+/* ── 5. MARQUEE DUPLICATION FOR INFINITE LOOP ── */
+function initMarqueeLoop() {
+  const tracks = document.querySelectorAll('.marquee-track');
+  tracks.forEach(track => {
+    const clone = track.innerHTML;
+    track.innerHTML += clone;
   });
-});
+}
+
+/* ── 6. INTERSECTION OBSERVER SCROLL REVEALS ── */
+function initScrollReveals() {
+  const revealElements = document.querySelectorAll('.reveal-on-scroll');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+      }
+    });
+  }, { threshold: 0.15 });
+
+  revealElements.forEach(el => observer.observe(el));
+}
+
+/* ── 7. ANIMATED COUNT-UP STATS ── */
+function initCounters() {
+  const counters = document.querySelectorAll('.stat-number[data-count]');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && !entry.target.classList.contains('counted')) {
+        entry.target.classList.add('counted');
+        const targetNum = parseFloat(entry.target.getAttribute('data-count'));
+        const decimals = parseInt(entry.target.getAttribute('data-dec') || '0', 10);
+        const suffix = entry.target.getAttribute('data-suffix') || '';
+
+        let start = 0;
+        const duration = 1800;
+        const startTime = performance.now();
+
+        function update(currentTime) {
+          const elapsed = currentTime - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          // Ease out cubic
+          const easeProgress = 1 - Math.pow(1 - progress, 3);
+          const currentVal = start + (targetNum - start) * easeProgress;
+
+          entry.target.textContent = currentVal.toFixed(decimals) + suffix;
+
+          if (progress < 1) {
+            requestAnimationFrame(update);
+          } else {
+            entry.target.textContent = targetNum.toFixed(decimals) + suffix;
+          }
+        }
+        requestAnimationFrame(update);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  counters.forEach(c => observer.observe(c));
+}
+
+/* ── 8. ANIMATED SKILL BARS ── */
+function initSkillBars() {
+  const skillFills = document.querySelectorAll('.skill-bar-fill');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const targetWidth = entry.target.getAttribute('data-w');
+        entry.target.style.width = `${targetWidth}%`;
+      }
+    });
+  }, { threshold: 0.3 });
+
+  skillFills.forEach(bar => observer.observe(bar));
+}
+
+/* ── 9. MOBILE MENU TRIGGER ── */
+function initMobileMenu() {
+  const burger = document.getElementById('burger');
+  const mobileMenu = document.getElementById('mobile-menu');
+
+  if (!burger || !mobileMenu) return;
+
+  burger.addEventListener('click', () => {
+    mobileMenu.classList.toggle('open');
+    burger.classList.toggle('active');
+  });
+
+  mobileMenu.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      mobileMenu.classList.remove('open');
+      burger.classList.remove('active');
+    });
+  });
+}
