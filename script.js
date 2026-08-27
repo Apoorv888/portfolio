@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initCounters();
   initSkillBars();
   initMobileMenu();
+  initProjectModals();
 });
 
 /* ── 1. AURORA MESH CANVAS BACKGROUND ── */
@@ -213,5 +214,59 @@ function initMobileMenu() {
       mobileMenu.classList.remove('open');
       burger.classList.remove('active');
     });
+  });
+}
+
+/* ── 10. PROJECT ARCHITECTURE MODALS ── */
+function initProjectModals() {
+  const triggers = document.querySelectorAll('[data-modal]');
+  const modals = document.querySelectorAll('.project-modal');
+
+  function openModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (!modal) return;
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('modal-open');
+  }
+
+  function closeModal(modal) {
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('modal-open');
+  }
+
+  triggers.forEach(trigger => {
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const modalId = trigger.getAttribute('data-modal');
+      openModal(modalId);
+    });
+  });
+
+  modals.forEach(modal => {
+    // Backdrop click
+    const backdrop = modal.querySelector('.project-modal-backdrop');
+    if (backdrop) {
+      backdrop.addEventListener('click', () => closeModal(modal));
+    }
+
+    // Close button
+    const closeBtn = modal.querySelector('.modal-close-btn');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => closeModal(modal));
+    }
+  });
+
+  // Close on Escape key
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      modals.forEach(modal => {
+        if (modal.classList.contains('is-open')) {
+          closeModal(modal);
+        }
+      });
+    }
   });
 }

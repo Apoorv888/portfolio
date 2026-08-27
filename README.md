@@ -49,7 +49,7 @@ Portfolio/
 | 02 | **About** | Bento grid — 5 cards showcasing background, focus & tech |
 | 03 | **Skills** | Bidirectional marquee + animated skill progress cards |
 | 04 | **Experience** | GSAP scroll-draw timeline — Vhub.ai & VOIS |
-| 05 | **Projects** | 3D hover cards with mouse-follow glow — AIS Data Lake |
+| 05 | **Projects** | 3D hover cards with mouse-follow glow — AIS Data Lake & E-Commerce Medallion Pipeline |
 | 06 | **Education** | Side-by-side cards — B.E. & Diploma |
 | 07 | **Contact** | Email, Phone, GitHub, LinkedIn cards |
 
